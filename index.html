@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق توقيت المعلم - النسخة المطورة</title>
+    
+    <!-- إضافات PWA -->
+    <meta name="theme-color" content="#2E86AB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="توقيت المعلم">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <style>
+        /* تنسيقات عامة */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2E86AB, #A23B72);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background-color: #2E86AB;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .teacher-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 3px solid #2E86AB;
+            color: #2E86AB;
+        }
+        
+        .content {
+            padding: 20px;
+            min-height: 500px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        h2 {
+            color: #2E86AB;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: #2E86AB;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #1a6a8f;
+        }
+        
+        .secondary-btn {
+            background-color: #A23B72;
+        }
+        
+        .secondary-btn:hover {
+            background-color: #7c2a57;
+        }
+        
+        .countdown-container {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .current-class {
+            font-size: 1.2rem;
+            color: #2E86AB;
+            margin-bottom: 10px;
+        }
+        
+        .countdown {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #A23B72;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #F18F01;
+            width: 30%;
+        }
+        
+        .next-class {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .schedule-table th, .schedule-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .schedule-table th {
+            background-color: #2E86AB;
+            color: white;
+        }
+        
+        .schedule-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .empty-slot {
+            background-color: #f8f8f8;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .break-time {
+            background-color: #ffeaa7;
+            padding: 5px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .morning-assembly {
+            background-color: #d4edda;
+            padding: 5px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .day-schedule {
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .day-title {
+            font-weight: bold;
+            color: #2E86AB;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .class-slot {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .class-time {
+            width: 130px;
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .class-details {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .class-details select, .class-details input {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #F18F01;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            max-width: 300px;
+            z-index: 1000;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            background-color: #e8f4fc;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2E86AB;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .time-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        
+        .time-table th, .time-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .time-table th {
+            background-color: #2E86AB;
+            color: white;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .countdown {
+                font-size: 2rem;
+            }
+            
+            .class-details {
+                flex-direction: column;
+            }
+            
+            .schedule-table {
+                font-size: 0.7rem;
+            }
+        }
+        
+        /* تنسيقات PWA */
+        #installPrompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #2E86AB;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            max-width: 300px;
+            z-index: 1000;
+        }
+        
+        #installPrompt button {
+            margin: 5px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="app-title">تطبيق توقيت المعلم</div>
+            <div class="teacher-info" id="teacherInfo">أ. أحمد - الرياضيات - مدرسة النجاح</div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="countdown">العداد</div>
+            <div class="tab" data-tab="schedule">الجدول</div>
+            <div class="tab" data-tab="settings">الإعدادات</div>
+        </div>
+        
+        <div class="content">
+            <!-- شاشة العداد التنازلي -->
+            <div class="screen active" id="countdown">
+                <h2>الحصة الحالية</h2>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalClasses">20</div>
+                        <div class="stat-label">إجمالي الحصص</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completedClasses">5</div>
+                        <div class="stat-label">الحصص المنجزة</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="remainingClasses">15</div>
+                        <div class="stat-label">الحصص المتبقية</div>
+                    </div>
+                </div>
+                
+                <div class="countdown-container" id="currentClassContainer">
+                    <div class="current-class" id="currentClassTitle">لا توجد حصة حالية</div>
+                    <div class="countdown" id="timer">--:--</div>
+                    <div id="countdownLabel">متبقي للحصة</div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress" id="classProgress"></div>
+                    </div>
+                    
+                    <div id="classTimeRange">--:-- - --:--</div>
+                </div>
+                
+                <div class="next-class" id="nextClassContainer">
+                    <h3>الحصة التالية</h3>
+                    <div id="nextClassDetails">لا توجد حصة تالية</div>
+                    <div id="nextClassTime">--:-- - --:--</div>
+                </div>
+                
+                <button class="secondary-btn" id="btnMarkCompleted">تعليم الحصة منجزة</button>
+            </div>
+            
+            <!-- شاشة الجدول الأسبوعي -->
+            <div class="screen" id="schedule">
+                <h2>الجدول الأسبوعي</h2>
+                
+                <table class="schedule-table" id="weeklyScheduleTable">
+                    <thead>
+                        <tr>
+                            <th>اليوم/الحصة</th>
+                            <th>طابور<br>7:30-8:00</th>
+                            <th>الأولى<br>8:00-8:40</th>
+                            <th>الثانية<br>8:40-9:20</th>
+                            <th>الثالثة<br>9:20-10:00</th>
+                            <th>استراحة<br>10:00-10:30</th>
+                            <th>الرابعة<br>10:30-11:10</th>
+                            <th>الخامسة<br>11:10-11:50</th>
+                            <th>السادسة<br>11:50-12:30</th>
+                            <th>السابعة<br>12:30-13:00</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        <!-- سيتم ملؤه بالجافاسكريبت -->
+                    </tbody>
+                </table>
+                
+                <button class="secondary-btn" id="btnEditSchedule">تعديل الجدول</button>
+            </div>
+            
+            <!-- شاشة الإعدادات -->
+            <div class="screen" id="settings">
+                <h2>إعدادات المعلم</h2>
+                
+                <div class="input-group">
+                    <label for="teacherName">اسم المعلم</label>
+                    <input type="text" id="teacherName" value="أ. أحمد محمد">
+                </div>
+                
+                <div class="input-group">
+                    <label for="schoolName">اسم المدرسة</label>
+                    <input type="text" id="schoolName" value="مدرسة النجاح الثانوية">
+                </div>
+                
+                <div class="input-group">
+                    <label for="subjectName">المادة</label>
+                    <input type="text" id="subjectName" value="الرياضيات">
+                </div>
+                
+                <div class="input-group">
+                    <label for="weeklyQuota">النصاب الأسبوعي (عدد الحصص)</label>
+                    <input type="number" id="weeklyQuota" value="20" min="1" max="35">
+                </div>
+                
+                <h3 style="margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 10px;">توزيع الحصص الأسبوعي</h3>
+                
+                <div id="weeklyScheduleSetup">
+                    <!-- سيتم ملؤه بالجافاسكريبت -->
+                </div>
+                
+                <button id="saveSettings">حفظ الإعدادات والجدول</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div id="notificationText">تنبيه: الحصة التالية ستبدأ خلال 5 دقائق</div>
+    </div>
+    
+    <!-- موجه تثبيت PWA -->
+    <div id="installPrompt">
+        <p>هل ترغب في تثبيت تطبيق توقيت المعلم على جهازك؟</p>
+        <button id="installBtn">تثبيت</button>
+        <button id="cancelInstallBtn">إلغاء</button>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        let appData = {
+            teacher: "أ. أحمد محمد",
+            school: "مدرسة النجاح الثانوية",
+            subject: "الرياضيات",
+            weeklyQuota: 20,
+            completedClasses: 5,
+            schedule: {
+                saturday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "العاشر", room: "١٠١"},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {type: "break"},
+                    {class: "التاسع", room: "٢٠٣"},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "", room: ""}
+                ],
+                sunday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "الحادي عشر", room: "٣٠٥"},
+                    {class: "", room: ""},
+                    {type: "break"},
+                    {class: "", room: ""},
+                    {class: "الثامن", room: "١٠٤"},
+                    {class: "", room: ""},
+                    {class: "", room: ""}
+                ],
+                monday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "التاسع", room: "٢٠١"},
+                    {class: "", room: ""},
+                    {class: "العاشر", room: "١٠٢"},
+                    {type: "break"},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "الحادي عشر", room: "٣٠٤"},
+                    {class: "", room: ""}
+                ],
+                tuesday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "الثامن", room: "١٠٥"},
+                    {class: "", room: ""},
+                    {type: "break"},
+                    {class: "العاشر", room: "١٠٣"},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "التاسع", room: "٢٠٢"}
+                ],
+                wednesday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {class: "الثامن", room: "١٠٦"},
+                    {type: "break"},
+                    {class: "الحادي عشر", room: "٣٠٦"},
+                    {class: "", room: ""},
+                    {class: "التاسع", room: "٢٠٤"},
+                    {class: "", room: ""}
+                ],
+                thursday: [
+                    {type: "assembly", class: "", room: ""},
+                    {class: "الحادي عشر", room: "٣٠١"},
+                    {class: "", room: ""},
+                    {class: "", room: ""},
+                    {type: "break"},
+                    {class: "", room: ""},
+                    {class: "العاشر", room: "١٠٧"},
+                    {class: "الثامن", room: "١٠٨"},
+                    {class: "", room: ""}
+                ]
+            },
+            classTimes: [
+                "07:30 - 08:00", // طابور صباحي
+                "08:00 - 08:40", // الحصة الأولى
+                "08:40 - 09:20", // الحصة الثانية
+                "09:20 - 10:00", // الحصة الثالثة
+                "10:30 - 11:10", // الحصة الرابعة
+                "11:10 - 11:50", // الحصة الخامسة
+                "11:50 - 12:30", // الحصة السادسة
+                "12:30 - 13:00"  // الحصة السابعة
+            ]
+        };
+
+        // متغيرات PWA
+        let deferredPrompt;
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initTabs();
+            initSettingsScreen();
+            renderScheduleTable();
+            updateStats();
+            startTimer();
+            setupEventListeners();
+            registerServiceWorker();
+            setupPWAInstallPrompt();
+        });
+
+        // تسجيل Service Worker للتخزين المؤقت
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            }
+        }
+
+        // إعداد موجه تثبيت PWA
+        function setupPWAInstallPrompt() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // منع المتصفح من إظهار موجه التثبيت الافتراضي
+                e.preventDefault();
+                // تخزين الحدث ليتم استخدامه لاحقًا
+                deferredPrompt = e;
+                // عرض موجه التثبيت الخاص بنا
+                showInstallPrompt();
+            });
+
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    // عرض موجه التثبيت
+                    deferredPrompt.prompt();
+                    // انتظار اختيار المستخدم
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    } else {
+                        console.log('User dismissed the install prompt');
+                    }
+                    // مسح الحدث المخزن
+                    deferredPrompt = null;
+                    // إخفاء موجه التثبيت
+                    hideInstallPrompt();
+                }
+            });
+
+            document.getElementById('cancelInstallBtn').addEventListener('click', () => {
+                hideInstallPrompt();
+            });
+        }
+
+        // إظهار موجه التثبيت
+        function showInstallPrompt() {
+            const installPrompt = document.getElementById('installPrompt');
+            installPrompt.style.display = 'block';
+        }
+
+        // إخفاء موجه التثبيت
+        function hideInstallPrompt() {
+            const installPrompt = document.getElementById('installPrompt');
+            installPrompt.style.display = 'none';
+        }
+
+        // تحميل البيانات المحفوظة
+        function loadData() {
+            const savedData = localStorage.getItem('teacherScheduleApp');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+                document.getElementById('teacherName').value = appData.teacher;
+                document.getElementById('schoolName').value = appData.school;
+                document.getElementById('subjectName').value = appData.subject;
+                document.getElementById('weeklyQuota').value = appData.weeklyQuota;
+                updateTeacherInfo();
+            }
+        }
+
+        // حفظ البيانات
+        function saveData() {
+            localStorage.setItem('teacherScheduleApp', JSON.stringify(appData));
+        }
+
+        // تحديث معلومات المعلم في الهيدر
+        function updateTeacherInfo() {
+            document.getElementById('teacherInfo').textContent = 
+                `${appData.teacher} - ${appData.subject} - ${appData.school}`;
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            document.getElementById('btnMarkCompleted').addEventListener('click', markClassCompleted);
+            document.getElementById('btnEditSchedule').addEventListener('click', function() {
+                document.querySelector('.tab[data-tab="settings"]').click();
+            });
+        }
+
+        // تبديل بين الشاشات
+        function initTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // إزالة النشاط من جميع الألسنة
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    // إضافة النشاط للسان المحدد
+                    tab.classList.add('active');
+                    
+                    // إخفاء جميع الشاشات
+                    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+                    // إظهار الشاشة المحددة
+                    document.getElementById(tab.dataset.tab).classList.add('active');
+                });
+            });
+        }
+
+        // تهيئة شاشة الإعدادات
+        function initSettingsScreen() {
+            const days = [
+                {id: 'saturday', name: 'السبت'},
+                {id: 'sunday', name: 'الأحد'},
+                {id: 'monday', name: 'الاثنين'},
+                {id: 'tuesday', name: 'الثلاثاء'},
+                {id: 'wednesday', name: 'الأربعاء'},
+                {id: 'thursday', name: 'الخميس'}
+            ];
+
+            const scheduleContainer = document.getElementById('weeklyScheduleSetup');
+            scheduleContainer.innerHTML = '';
+
+            days.forEach(day => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day-schedule';
+                
+                const dayTitle = document.createElement('div');
+                dayTitle.className = 'day-title';
+                dayTitle.textContent = day.name;
+                dayDiv.appendChild(dayTitle);
+
+                // الحصص من 0 إلى 8 (9 فترات تشمل الطابور والاستراحة)
+                for (let i = 0; i < 9; i++) {
+                    // طابور صباحي (الفترة 0)
+                    if (i === 0) {
+                        const assemblyDiv = document.createElement('div');
+                        assemblyDiv.className = 'morning-assembly';
+                        assemblyDiv.textContent = 'طابور صباحي (07:30 - 08:00)';
+                        dayDiv.appendChild(assemblyDiv);
+                        continue;
+                    }
+                    
+                    // استراحة (الفترة 4)
+                    if (i === 4) {
+                        const breakDiv = document.createElement('div');
+                        breakDiv.className = 'break-time';
+                        breakDiv.textContent = 'استراحة (10:00 - 10:30)';
+                        dayDiv.appendChild(breakDiv);
+                        continue;
+                    }
+
+                    const classSlot = document.createElement('div');
+                    classSlot.className = 'class-slot';
+                    
+                    const classTime = document.createElement('div');
+                    classTime.className = 'class-time';
+                    
+                    // تحديد اسم الحصة حسب الفهرس
+                    let periodName = '';
+                    let timeRange = '';
+                    
+                    if (i === 1) {
+                        periodName = 'الحصة الأولى';
+                        timeRange = '08:00 - 08:40';
+                    } else if (i === 2) {
+                        periodName = 'الحصة الثانية';
+                        timeRange = '08:40 - 09:20';
+                    } else if (i === 3) {
+                        periodName = 'الحصة الثالثة';
+                        timeRange = '09:20 - 10:00';
+                    } else if (i === 5) {
+                        periodName = 'الحصة الرابعة';
+                        timeRange = '10:30 - 11:10';
+                    } else if (i === 6) {
+                        periodName = 'الحصة الخامسة';
+                        timeRange = '11:10 - 11:50';
+                    } else if (i === 7) {
+                        periodName = 'الحصة السادسة';
+                        timeRange = '11:50 - 12:30';
+                    } else if (i === 8) {
+                        periodName = 'الحصة السابعة';
+                        timeRange = '12:30 - 13:00';
+                    }
+                    
+                    classTime.textContent = `${periodName} (${timeRange})`;
+                    classSlot.appendChild(classTime);
+                    
+                    const classDetails = document.createElement('div');
+                    classDetails.className = 'class-details';
+                    
+                    const classSelect = document.createElement('select');
+                    classSelect.id = `${day.id}_class_${i}`;
+                    
+                    // خيارات الصفوف
+                    const classes = ['', 'الصف الثامن', 'الصف التاسع', 'الصف العاشر', 'الصف الحادي عشر', 'صف آخر'];
+                    classes.forEach(cls => {
+                        const option = document.createElement('option');
+                        option.value = cls;
+                        option.textContent = cls || '(حصة فارغة)';
+                        classSelect.appendChild(option);
+                    });
+                    
+                    // تعيين القيمة الحالية إن وجدت
+                    if (appData.schedule[day.id] && appData.schedule[day.id][i] && 
+                        appData.schedule[day.id][i].class !== undefined) {
+                        classSelect.value = appData.schedule[day.id][i].class || '';
+                    }
+                    
+                    const roomInput = document.createElement('input');
+                    roomInput.type = 'text';
+                    roomInput.placeholder = 'رقم الفصل';
+                    roomInput.id = `${day.id}_room_${i}`;
+                    
+                    if (appData.schedule[day.id] && appData.schedule[day.id][i] && 
+                        appData.schedule[day.id][i].room !== undefined) {
+                        roomInput.value = appData.schedule[day.id][i].room || '';
+                    }
+                    
+                    classDetails.appendChild(classSelect);
+                    classDetails.appendChild(roomInput);
+                    classSlot.appendChild(classDetails);
+                    
+                    dayDiv.appendChild(classSlot);
+                }
+                
+                scheduleContainer.appendChild(dayDiv);
+            });
+
+            // حفظ الإعدادات
+            document.getElementById('saveSettings').addEventListener('click', saveSettings);
+        }
+
+        // حفظ الإعدادات
+        function saveSettings() {
+            appData.teacher = document.getElementById('teacherName').value;
+            appData.school = document.getElementById('schoolName').value;
+            appData.subject = document.getElementById('subjectName').value;
+            appData.weeklyQuota = parseInt(document.getElementById('weeklyQuota').value);
+            
+            const days = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'];
+            
+            days.forEach(day => {
+                for (let i = 0; i < 9; i++) {
+                    if (i === 0 || i === 4) continue; // تخطي الطابور والاستراحة
+                    
+                    const classSelect = document.getElementById(`${day}_class_${i}`);
+                    const roomInput = document.getElementById(`${day}_room_${i}`);
+                    
+                    if (classSelect && roomInput) {
+                        if (!appData.schedule[day]) appData.schedule[day] = [];
+                        
+                        if (classSelect.value) {
+                            appData.schedule[day][i] = {
+                                class: classSelect.value,
+                                room: roomInput.value
+                            };
+                        } else {
+                            appData.schedule[day][i] = {class: "", room: ""};
+                        }
+                    }
+                }
+            });
+            
+            saveData();
+            updateTeacherInfo();
+            renderScheduleTable();
+            updateStats();
+            showNotification('تم حفظ الإعدادات والجدول بنجاح');
+        }
+
+        // عرض الجدول الأسبوعي
+        function renderScheduleTable() {
+            const tableBody = document.getElementById('scheduleTableBody');
+            tableBody.innerHTML = '';
+            
+            const days = [
+                {id: 'saturday', name: 'السبت'},
+                {id: 'sunday', name: 'الأحد'},
+                {id: 'monday', name: 'الاثنين'},
+                {id: 'tuesday', name: 'الثلاثاء'},
+                {id: 'wednesday', name: 'الأربعاء'},
+                {id: 'thursday', name: 'الخميس'}
+            ];
+            
+            days.forEach(day => {
+                const row = document.createElement('tr');
+                
+                const dayCell = document.createElement('td');
+                dayCell.textContent = day.name;
+                row.appendChild(dayCell);
+                
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('td');
+                    
+                    if (i === 0) {
+                        cell.className = 'morning-assembly';
+                        cell.textContent = 'طابور';
+                    } else if (i === 4) {
+                        cell.className = 'break-time';
+                        cell.textContent = 'استراحة';
+                    } else {
+                        const classInfo = appData.schedule[day.id] ? appData.schedule[day.id][i] : null;
+                        
+                        if (classInfo && classInfo.class) {
+                            cell.textContent = `${classInfo.class}\n(${classInfo.room})`;
+                        } else {
+                            cell.className = 'empty-slot';
+                            cell.textContent = 'فارغة';
+                        }
+                    }
+                    
+                    row.appendChild(cell);
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            let totalClasses = 0;
+            const days = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday'];
+            
+            days.forEach(day => {
+                if (appData.schedule[day]) {
+                    for (let i = 0; i < 9; i++) {
+                        if (i !== 0 && i !== 4 && appData.schedule[day][i] && appData.schedule[day][i].class) {
+                            totalClasses++;
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('totalClasses').textContent = totalClasses;
+            document.getElementById('completedClasses').textContent = appData.completedClasses;
+            document.getElementById('remainingClasses').textContent = totalClasses - appData.completedClasses;
+            document.getElementById('weeklyQuota').value = totalClasses;
+            appData.weeklyQuota = totalClasses;
+        }
+
+        // بدء العداد التنازلي
+        function startTimer() {
+            setInterval(() => {
+                updateCurrentClass();
+            }, 1000);
+        }
+
+        // تحديث الحصة الحالية
+        function updateCurrentClass() {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentDay = getCurrentDay();
+            
+            // تحديد الحصة الحالية حسب الوقت
+            let currentPeriod = getCurrentPeriod(currentHour, currentMinute);
+            let nextPeriod = getNextPeriod(currentHour, currentMinute);
+            
+            // تحديث واجهة العداد
+            updateCountdownUI(currentPeriod, nextPeriod, currentDay);
+        }
+
+        // تحديد الفترة الحالية
+        function getCurrentPeriod(hour, minute) {
+            const timeInMinutes = hour * 60 + minute;
+            
+            // طابور صباحي (7:30 - 8:00)
+            if (timeInMinutes >= 450 && timeInMinutes < 480) {
+                return { type: 'assembly', index: 0, start: 450, end: 480 };
+            }
+            // الحصة الأولى (8:00 - 8:40)
+            else if (timeInMinutes >= 480 && timeInMinutes < 520) {
+                return { type: 'class', index: 1, start: 480, end: 520 };
+            }
+            // الحصة الثانية (8:40 - 9:20)
+            else if (timeInMinutes >= 520 && timeInMinutes < 560) {
+                return { type: 'class', index: 2, start: 520, end: 560 };
+            }
+            // الحصة الثالثة (9:20 - 10:00)
+            else if (timeInMinutes >= 560 && timeInMinutes < 600) {
+                return { type: 'class', index: 3, start: 560, end: 600 };
+            }
+            // استراحة (10:00 - 10:30)
+            else if (timeInMinutes >= 600 && timeInMinutes < 630) {
+                return { type: 'break', index: 4, start: 600, end: 630 };
+            }
+            // الحصة الرابعة (10:30 - 11:10)
+            else if (timeInMinutes >= 630 && timeInMinutes < 670) {
+                return { type: 'class', index: 5, start: 630, end: 670 };
+            }
+            // الحصة الخامسة (11:10 - 11:50)
+            else if (timeInMinutes >= 670 && timeInMinutes < 710) {
+                return { type: 'class', index: 6, start: 670, end: 710 };
+            }
+            // الحصة السادسة (11:50 - 12:30)
+            else if (timeInMinutes >= 710 && timeInMinutes < 750) {
+                return { type: 'class', index: 7, start: 710, end: 750 };
+            }
+            // الحصة السابعة (12:30 - 13:00)
+            else if (timeInMinutes >= 750 && timeInMinutes < 780) {
+                return { type: 'class', index: 8, start: 750, end: 780 };
+            }
+            
+            return null;
+        }
+
+        // تحديد الفترة التالية
+        function getNextPeriod(hour, minute) {
+            const timeInMinutes = hour * 60 + minute;
+            
+            if (timeInMinutes < 450) return { type: 'assembly', index: 0, start: 450, end: 480 };
+            else if (timeInMinutes < 480) return { type: 'class', index: 1, start: 480, end: 520 };
+            else if (timeInMinutes < 520) return { type: 'class', index: 2, start: 520, end: 560 };
+            else if (timeInMinutes < 560) return { type: 'class', index: 3, start: 560, end: 600 };
+            else if (timeInMinutes < 600) return { type: 'break', index: 4, start: 600, end: 630 };
+            else if (timeInMinutes < 630) return { type: 'class', index: 5, start: 630, end: 670 };
+            else if (timeInMinutes < 670) return { type: 'class', index: 6, start: 670, end: 710 };
+            else if (timeInMinutes < 710) return { type: 'class', index: 7, start: 710, end: 750 };
+            else if (timeInMinutes < 750) return { type: 'class', index: 8, start: 750, end: 780 };
+            
+            return null;
+        }
+
+        // الحصول على اليوم الحالي
+        function getCurrentDay() {
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'saturday'];
+            const today = new Date().getDay();
+            return days[today];
+        }
+
+        // تحديث واجهة العداد
+        function updateCountdownUI(currentPeriod, nextPeriod, currentDay) {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentSecond = now.getSeconds();
+            
+            if (currentPeriod) {
+                const timeInMinutes = currentHour * 60 + currentMinute;
+                const remainingSeconds = (currentPeriod.end - timeInMinutes) * 60 - currentSecond;
+                
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // تحديث شريط التقدم
+                const totalDuration = currentPeriod.end - currentPeriod.start;
+                const elapsed = timeInMinutes - currentPeriod.start;
+                const progress = (elapsed / totalDuration) * 100;
+                document.getElementById('classProgress').style.width = `${progress}%`;
+                
+                if (currentPeriod.type === 'assembly') {
+                    document.getElementById('currentClassTitle').textContent = 'طابور صباحي';
+                    document.getElementById('countdownLabel').textContent = 'متبقي للطابور';
+                    document.getElementById('classTimeRange').textContent = '07:30 - 08:00';
+                } else if (currentPeriod.type === 'break') {
+                    document.getElementById('currentClassTitle').textContent = 'استراحة';
+                    document.getElementById('countdownLabel').textContent = 'متبقي للاستراحة';
+                    document.getElementById('classTimeRange').textContent = '10:00 - 10:30';
+                } else {
+                    const classInfo = appData.schedule[currentDay] ? appData.schedule[currentDay][currentPeriod.index] : null;
+                    if (classInfo && classInfo.class) {
+                        document.getElementById('currentClassTitle').textContent = 
+                            `${appData.subject} - ${classInfo.class} (${classInfo.room})`;
+                    } else {
+                        document.getElementById('currentClassTitle').textContent = 'لا توجد حصة حالية';
+                    }
+                    document.getElementById('countdownLabel').textContent = 'متبقي للحصة';
+                    document.getElementById('classTimeRange').textContent = appData.classTimes[currentPeriod.index];
+                }
+            } else {
+                document.getElementById('currentClassTitle').textContent = 'لا توجد حصة حالية';
+                document.getElementById('timer').textContent = '--:--';
+                document.getElementById('classTimeRange').textContent = '--:-- - --:--';
+                document.getElementById('classProgress').style.width = '0%';
+            }
+            
+            if (nextPeriod) {
+                if (nextPeriod.type === 'assembly') {
+                    document.getElementById('nextClassDetails').textContent = 'طابور صباحي';
+                    document.getElementById('nextClassTime').textContent = '07:30 - 08:00';
+                } else if (nextPeriod.type === 'break') {
+                    document.getElementById('nextClassDetails').textContent = 'استراحة';
+                    document.getElementById('nextClassTime').textContent = '10:00 - 10:30';
+                } else {
+                    const nextClassInfo = appData.schedule[currentDay] ? appData.schedule[currentDay][nextPeriod.index] : null;
+                    if (nextClassInfo && nextClassInfo.class) {
+                        document.getElementById('nextClassDetails').textContent = 
+                            `${appData.subject} - ${nextClassInfo.class} (${nextClassInfo.room})`;
+                    } else {
+                        document.getElementById('nextClassDetails').textContent = 'حصة فارغة';
+                    }
+                    document.getElementById('nextClassTime').textContent = appData.classTimes[nextPeriod.index];
+                }
+            } else {
+                document.getElementById('nextClassDetails').textContent = 'لا توجد حصة تالية';
+                document.getElementById('nextClassTime').textContent = '--:-- - --:--';
+            }
+            
+            // التحقق من التنبيهات
+            checkAlarms(currentPeriod, nextPeriod, currentDay);
+        }
+
+        // التحقق من التنبيهات
+        function checkAlarms(currentPeriod, nextPeriod, currentDay) {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const timeInMinutes = currentHour * 60 + currentMinute;
+            
+            // تنبيه قبل 5 دقائق من بداية الحصة التالية
+            if (nextPeriod && (nextPeriod.start - timeInMinutes) === 5) {
+                if (nextPeriod.type === 'class') {
+                    const nextClassInfo = appData.schedule[currentDay] ? appData.schedule[currentDay][nextPeriod.index] : null;
+                    if (nextClassInfo && nextClassInfo.class) {
+                        showNotification(`الحصة التالية: ${appData.subject} - ${nextClassInfo.class} ستبدأ خلال 5 دقائق`);
+                    }
+                } else if (nextPeriod.type === 'assembly') {
+                    showNotification('طابور الصباح سيبدأ خلال 5 دقائق');
+                }
+            }
+            
+            // تنبيه بنهاية الحصة الحالية
+            if (currentPeriod && (currentPeriod.end - timeInMinutes) === 1) {
+                if (currentPeriod.type === 'class') {
+                    showNotification('الحصة على وشك الانتهاء');
+                }
+            }
+        }
+
+        // تعليم الحصة كمكتملة
+        function markClassCompleted() {
+            const currentDay = getCurrentDay();
+            const currentPeriod = getCurrentPeriod(new Date().getHours(), new Date().getMinutes());
+            
+            if (currentPeriod && currentPeriod.type === 'class') {
+                appData.completedClasses++;
+                saveData();
+                updateStats();
+                showNotification('تم تعليم الحصة كمكتملة');
+            } else {
+                showNotification('لا توجد حصة نشطة حالياً');
+            }
+        }
+
+        // إظهار الإشعارات
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.style.display = 'block';
+            
+            // إخفاء الإشعار بعد 5 ثواني
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
